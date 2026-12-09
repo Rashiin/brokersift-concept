@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BrokerSift: کانسپت بازطراحی و پالت رنگ</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(fonts/vazirmatn-arabic-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Vazirmatn;src:url(fonts/vazirmatn-latin-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-21FF,U+2212}
+@font-face{font-family:Mono;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+
+/* ---------- Tokens: every colour has one job ---------- */
+:root,[data-theme=light]{
+  --bg:#F5F7FB;        /* cool off-white: calmer than pure white for long reading */
+  --surface:#FFFFFF;
+  --surface-2:#EEF2F8;
+  --line:#DCE2EC;
+  --ink:#0F1B33;       /* navy-black body text */
+  --muted:#4F5B73;
+  --brand:#1E3A8A;     /* deep indigo-navy: trust, low arousal, far from profit-green */
+  --brand-soft:#E6ECFA;
+  --primary:#2747A8;   /* main CTA: brand one step lighter, white text 8:1 */
+  --primary-hover:#1E3A8A;
+  --on-primary:#FFFFFF;
+  --gain:#1C7148;      /* desaturated green: informs, does not celebrate */
+  --gain-soft:#E3F2EA;
+  --loss:#AE2F2F;      /* desaturated red: informs, does not alarm */
+  --loss-soft:#F8E6E6;
+  --risk:#7A4F00;      /* amber, not red: risk is a caution, not a loss */
+  --risk-soft:#FFF3D6;
+  --risk-line:#E2A93B;
+  --focus:#2747A8;
+  --shadow:0 1px 2px rgba(15,27,51,.06),0 8px 24px rgba(15,27,51,.06);
+}
+[data-theme=dark]{
+  --bg:#0B1322;        /* very dark navy, not pure black: less halation */
+  --surface:#111B2E;
+  --surface-2:#17233A;
+  --line:#25324B;
+  --ink:#E7EBF3;
+  --muted:#9DA9C0;
+  --brand:#9FB5FF;
+  --brand-soft:#1A2848;
+  --primary:#3F62D6;
+  --primary-hover:#5375E3;
+  --on-primary:#FFFFFF;
+  --gain:#5BC995;
+  --gain-soft:#12301F;
+  --loss:#F08A8A;
+  --loss-soft:#3A1A1D;
+  --risk:#F2C46A;
+  --risk-soft:#2B2210;
+  --risk-line:#8A6A24;
+  --focus:#9FB5FF;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.75 Vazirmatn,system-ui,sans-serif;transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
+html[lang=en] body{line-height:1.6}
+a{color:inherit}
+.num{font-family:Mono,ui-monospace,monospace;font-feature-settings:"tnum";unicode-bidi:isolate;direction:ltr;display:inline-block}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:24px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+
+/* ribbon */
+.ribbon{background:var(--brand-soft);color:var(--brand);font-size:13px;text-align:center;padding:7px 16px}
+.ribbon b{font-weight:700}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-block-end:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;direction:ltr;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center}
+.logo i svg{width:18px;height:18px}
+.logo span{color:var(--brand)}
+.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+.tools{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--muted);font:600 13px Vazirmatn,sans-serif;padding:7px 11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:11px 20px;font:600 15px Vazirmatn,sans-serif;cursor:pointer;border:1px solid transparent;text-decoration:none;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{border-color:var(--muted)}
+.btn-ghost{background:none;color:var(--brand)}
+.btn-ghost:hover{background:var(--brand-soft)}
+.btn-sm{padding:7px 14px;font-size:13.5px;border-radius:9px}
+
+/* hero */
+.hero{padding-block:64px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:5px 12px;border-radius:99px}
+h1{font-size:44px;line-height:1.3;margin:18px 0 14px;font-weight:800;letter-spacing:-.015em}
+html[lang=en] h1{line-height:1.15;font-size:46px}
+.lede{color:var(--muted);font-size:17.5px;max-width:34em;margin:0 0 26px}
+.search{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);max-width:520px}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:0 12px;min-width:0}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:none}
+.trust{display:flex;gap:28px;margin-top:28px;color:var(--muted);font-size:13.5px}
+.trust strong{display:block;color:var(--ink);font-size:20px;font-weight:700}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.review{padding:22px}
+.review-top{display:flex;gap:14px;align-items:center}
+.blogo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px;direction:ltr}
+.review h3{margin:0;font-size:17px}
+.review small{color:var(--muted)}
+.score{margin-inline-start:auto;text-align:center}
+.score svg{width:62px;height:62px;display:block}
+.score .val{font-weight:700;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.fact{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:12px;color:var(--muted)}
+.fact b{font-size:15px}
+.pl{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.chip.gain{color:var(--gain);background:var(--gain-soft)}
+.chip.loss{color:var(--loss);background:var(--loss-soft)}
+.chip.neutral{color:var(--brand);background:var(--brand-soft)}
+.chip.risk{color:var(--risk);background:var(--risk-soft)}
+.chip svg{width:10px;height:10px}
+
+/* risk callout */
+.risk-box{display:flex;gap:12px;background:var(--risk-soft);border:1px solid var(--risk-line);border-inline-start-width:4px;border-radius:12px;padding:12px 14px;color:var(--ink);font-size:13.5px;line-height:1.7}
+.risk-box svg{flex:none;width:20px;height:20px;color:var(--risk);margin-top:2px}
+.risk-box b{color:var(--risk)}
+
+/* sections */
+section{padding:56px 0;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
+h2{font-size:28px;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+.sec-head p{margin:0;color:var(--muted);max-width:40em}
+
+/* palette */
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sw{overflow:hidden}
+.sw-color{height:84px;display:flex;align-items:end;justify-content:space-between;padding:10px 12px;font-size:12px;font-weight:700}
+.sw-body{padding:12px 14px 14px}
+.sw-body h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.sw-body h4 code{font:500 12px Mono,monospace;color:var(--muted);direction:ltr}
+.sw-body p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.aa{font:600 11.5px Mono,monospace;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.9);color:#0F1B33;direction:ltr}
+
+/* components grid */
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.comp .card{padding:22px}
+.comp h4{margin:0 0 14px;font-size:14px;color:var(--muted);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:760px}
+th{text-align:start;font-size:12.5px;font-weight:600;color:var(--muted);padding:12px 16px;border-block-end:1px solid var(--line);background:var(--surface-2)}
+td{padding:14px 16px;border-block-end:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-block-end:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--brand-soft) 45%,transparent)}
+.bcell{display:flex;gap:10px;align-items:center;font-weight:700}
+.bcell .blogo{width:34px;height:34px;border-radius:9px;font-size:13px}
+.stars{color:var(--brand);font-weight:700}
+.tier{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:7px;background:var(--brand-soft);color:var(--brand)}
+.tier.t2{background:var(--surface-2);color:var(--muted)}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+.calc-in{padding:26px;display:grid;gap:16px}
+.calc-out{padding:26px;background:var(--surface-2);display:flex;flex-direction:column;gap:14px;border-inline-start:1px solid var(--line)}
+label{font-size:13.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+.field{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding-inline:12px}
+.field:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--brand-soft)}
+.field input{border:0;background:none;color:var(--ink);font:500 16px Mono,monospace;padding:11px 0;width:100%;direction:ltr;text-align:start}
+html[dir=rtl] .field input{text-align:end}
+.field input:focus{outline:none}
+.field span{color:var(--muted);font-size:13px;white-space:nowrap}
+.big{font:700 40px Mono,monospace;letter-spacing:-.02em}
+.out-line{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);border-block-end:1px dashed var(--line);padding-bottom:10px}
+.out-line b{color:var(--ink)}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+.dash .card{padding:18px 20px}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi .v{font:700 26px Mono,monospace;margin:4px 0 8px;letter-spacing:-.02em}
+.spark{width:100%;height:90px;display:block}
+
+footer{border-block-start:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+
+@media (max-width:900px){
+  .hero,.comp,.calc,.dash{grid-template-columns:1fr}
+  .calc-out{border-inline-start:0;border-block-start:1px solid var(--line)}
+  .links{display:none}
+  h1,html[lang=en] h1{font-size:33px}
+  .hero{padding-top:36px;gap:32px}
+  .sec-head{flex-direction:column;align-items:start}
+}
+@media (max-width:520px){
+  .wrap{padding-inline:16px}
+  .facts{grid-template-columns:1fr 1fr}
+  .trust{gap:18px;flex-wrap:wrap}
+  .logo b{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="ribbon" data-i="ribbon"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="BrokerSift">
+      <i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></i>
+      <b>Broker<span>Sift</span></b>
+    </a>
+    <nav class="links">
+      <a href="#compare" data-i="navReviews"></a>
+      <a href="#compare" data-i="navCompare"></a>
+      <a href="#tools" data-i="navTools"></a>
+      <a href="#dash" data-i="navDash"></a>
+      <a href="#palette" data-i="navPalette"></a>
+    </nav>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="fa">فا</button><button data-lang="en">EN</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-theme-btn="light" aria-label="Light"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-theme-btn="dark" aria-label="Dark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <span class="eyebrow" data-i="eyebrow"></span>
+    <h1 data-i="h1"></h1>
+    <p class="lede" data-i="lede"></p>
+    <form class="search" onsubmit="event.preventDefault();location.hash='compare'">
+      <input data-ph="search" aria-label="search">
+      <button class="btn btn-primary" data-i="searchBtn"></button>
+    </form>
+    <div class="trust">
+      <div><strong class="num" data-n="214"></strong><span data-i="t1"></span></div>
+      <div><strong class="num" data-n="38"></strong><span data-i="t2"></span></div>
+      <div><strong data-i="t3v"></strong><span data-i="t3"></span></div>
+    </div>
+  </div>
+
+  <div class="card review">
+    <div class="review-top">
+      <div class="blogo" style="background:#3B5BA5">NG</div>
+      <div><h3>Northgate Markets</h3><small data-i="revSub"></small></div>
+      <div class="score">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-2)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="85 100" pathLength="100" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" font-family="Mono,monospace">8.5</text></svg>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span data-i="fReg"></span><b data-i="fRegV"></b></div>
+      <div class="fact"><span data-i="fDep"></span><b class="num">$100</b></div>
+      <div class="fact"><span data-i="fSpread"></span><b class="num">0.6 pip</b></div>
+    </div>
+    <div class="pl">
+      <span class="chip neutral" data-i="chipFees"></span>
+      <span class="chip gain"><svg viewBox="0 0 10 10"><path d="M5 1l4 7H1z" fill="currentColor"/></svg><span data-i="chipPro"></span></span>
+      <span class="chip loss"><svg viewBox="0 0 10 10"><path d="M5 9L1 2h8z" fill="currentColor"/></svg><span data-i="chipCon"></span></span>
+    </div>
+    <div class="risk-box" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+      <div><b data-i="riskT"></b> <span data-i="riskD"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Palette -->
+<section id="palette">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 data-i="palH"></h2><p data-i="palP"></p></div>
+      <span class="chip neutral" data-i="palMode"></span>
+    </div>
+    <div class="palette" id="palette-grid"></div>
+  </div>
+</section>
+
+<!-- Components -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 data-i="compH"></h2><p data-i="compP"></p></div></div>
+    <div class="comp">
+      <div class="card">
+        <h4 data-i="cButtons"></h4>
+        <div class="row">
+          <button class="btn btn-primary" data-i="bOpen"></button>
+          <button class="btn btn-secondary" data-i="bCompare"></button>
+          <button class="btn btn-ghost" data-i="bRead"></button>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px;margin:14px 0 0" data-i="bNote"></p>
+      </div>
+      <div class="card">
+        <h4 data-i="cPL"></h4>
+        <div class="row">
+          <span class="chip gain"><svg viewBox="0 0 10 10"><path d="M5 1l4 7H1z" fill="currentColor"/></svg><span class="num">+2.41%</span></span>
+          <span class="chip loss"><svg viewBox="0 0 10 10"><path d="M5 9L1 2h8z" fill="currentColor"/></svg><span class="num">−1.08%</span></span>
+          <span class="chip neutral"><span class="num">0.00%</span></span>
+          <span class="chip risk" data-i="riskHigh"></span>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px;margin:14px 0 0" data-i="plNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Compare -->
+<section id="compare" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 data-i="cmpH"></h2><p data-i="cmpP"></p></div>
+      <button class="btn btn-secondary btn-sm" data-i="cmpFilter"></button>
+    </div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th data-i="thBroker"></th><th data-i="thScore"></th><th data-i="thReg"></th><th data-i="thDep"></th><th data-i="thSpread"></th><th data-i="thRisk"></th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Tools -->
+<section id="tools" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 data-i="toolH"></h2><p data-i="toolP"></p></div></div>
+    <div class="card calc">
+      <div class="calc-in">
+        <div><label for="bal" data-i="lBal"></label><div class="field"><input id="bal" inputmode="decimal" value="5000"><span>USD</span></div></div>
+        <div><label for="rk" data-i="lRisk"></label><div class="field"><input id="rk" inputmode="decimal" value="1"><span>%</span></div></div>
+        <div><label for="sl" data-i="lSL"></label><div class="field"><input id="sl" inputmode="decimal" value="25"><span>pip</span></div></div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <span style="color:var(--muted);font-size:13.5px" data-i="oLot"></span>
+        <div class="big num" id="lot">0.20</div>
+        <div class="out-line"><span data-i="oAmt"></span><b class="num" id="amt">$50</b></div>
+        <div class="out-line"><span data-i="oPip"></span><b class="num" id="pipv">$2.00</b></div>
+        <div class="risk-box" id="calcWarn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+          <div><b data-i="warnT"></b> <span data-i="warnD"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section id="dash" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 data-i="dashH"></h2><p data-i="dashP"></p></div></div>
+    <div class="dash">
+      <div class="card kpi">
+        <span data-i="kEq"></span>
+        <div class="v num">$12,480.36</div>
+        <svg class="spark" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".22"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 70 L25 64 L50 68 L75 55 L100 58 L125 47 L150 52 L175 40 L200 44 L225 33 L250 36 L275 24 L300 20 L300 90 L0 90Z" fill="url(#g)"/>
+          <path d="M0 70 L25 64 L50 68 L75 55 L100 58 L125 47 L150 52 L175 40 L200 44 L225 33 L250 36 L275 24 L300 20" fill="none" stroke="var(--brand)" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+        </svg>
+      </div>
+      <div class="card kpi">
+        <span data-i="kDay"></span>
+        <div class="v num" style="color:var(--gain)">+$184.20</div>
+        <span class="chip gain"><svg viewBox="0 0 10 10"><path d="M5 1l4 7H1z" fill="currentColor"/></svg><span class="num">+1.50%</span></span>
+      </div>
+      <div class="card kpi">
+        <span data-i="kDD"></span>
+        <div class="v num" style="color:var(--loss)">−6.2%</div>
+        <span class="chip risk" data-i="kDDnote"></span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i="foot1"></span>
+    <span data-i="foot2"></span>
+  </div>
+</footer>
+
+<script>
+const T={
+fa:{
+ribbon:'<b>کانسپت پیشنهادی بازطراحی</b> برای brokersift.com، طراحی راشین فراهانی. داده‌ها نمونه‌اند و بروکرها خیالی.',
+navReviews:'نقد بروکرها',navCompare:'مقایسه',navTools:'ابزارها',navDash:'داشبورد',navPalette:'پالت رنگ',
+eyebrow:'روش امتیازدهی شفاف و مستقل',
+h1:'بروکر مناسب را با خیال راحت انتخاب کنید',
+lede:'نقد مستقل، مقایسه کنار هم و ابزارهای محاسبه ریسک. همه‌چیز آرام و روشن، بدون وعده سود.',
+search:'نام بروکر یا صرافی را بنویسید…',searchBtn:'جستجو',
+t1:'بروکر بررسی‌شده',t2:'معیار امتیازدهی',t3v:'۶ زبان',t3:'فارسی تا روسی',
+revSub:'فارکس و CFD · بروزرسانی آذر ۱۴۰۵',
+fReg:'مجوز',fRegV:'سطح ۱',fDep:'حداقل واریز',fSpread:'اسپرد میانگین',
+chipFees:'کارمزد شفاف',chipPro:'پلتفرم سریع',chipCon:'پشتیبانی محدود',
+riskT:'هشدار ریسک:',riskD:'معاملات اهرمی می‌تواند به از دست رفتن تمام سرمایه منجر شود.',
+palH:'پالت رنگ و دلیل هر رنگ',palP:'هر رنگ فقط یک کار دارد. عدد روی هر رنگ، کنتراست واقعی آن با زمینه کارت است و زنده محاسبه می‌شود. حالت تیره را عوض کنید تا عددها دوباره حساب شوند.',
+palMode:'',
+compH:'دکمه‌ها و نشان‌ها',compP:'سلسله‌مراتب ساده: یک دکمه اصلی در هر بخش، بقیه آرام‌تر.',
+cButtons:'دکمه‌ها',bOpen:'افتتاح حساب',bCompare:'افزودن به مقایسه',bRead:'خواندن نقد کامل',
+bNote:'دکمه اصلی آبی برند است نه نارنجی یا قرمز، چون رنگ گرم حس عجله می‌دهد و تصمیم مالی نباید عجولانه باشد.',
+cPL:'سود، زیان و ریسک',riskHigh:'ریسک بالا',
+plNote:'سود و زیان هیچ‌وقت فقط با رنگ گفته نمی‌شود. فلش و علامت مثبت و منفی برای کاربر کوررنگ هم خواناست. ریسک کهربایی است تا با زیان اشتباه نشود.',
+cmpH:'مقایسه بروکرها',cmpP:'جدول آرام با یک رنگ تأکید. رنگ‌های هشدار فقط جایی که واقعاً لازم است.',cmpFilter:'فیلترها',
+thBroker:'بروکر',thScore:'امتیاز',thReg:'مجوز',thDep:'حداقل واریز',thSpread:'اسپرد',thRisk:'ریسک',
+tier1:'سطح ۱',tier2:'سطح ۲',rLow:'کم',rMid:'متوسط',rHigh:'بالا',view:'نقد',
+toolH:'ماشین‌حساب حجم معامله',toolP:'عددها را عوض کنید. نتیجه خنثی نمایش داده می‌شود و فقط وقتی ریسک از ۲٪ بیشتر شد، هشدار کهربایی می‌آید.',
+lBal:'موجودی حساب',lRisk:'ریسک هر معامله',lSL:'حد ضرر',
+oLot:'حجم پیشنهادی (لات استاندارد)',oAmt:'مبلغ در معرض ریسک',oPip:'ارزش هر پیپ',
+warnT:'ریسک بالاتر از ۲٪.',warnD:'بیشتر معامله‌گران حرفه‌ای ریسک هر معامله را زیر ۲٪ نگه می‌دارند.',
+dashH:'داشبورد اعضا',dashP:'رنگ برند برای روند کلی، سبز و قرمز فقط برای تغییر عدد.',
+kEq:'ارزش حساب، ۳۰ روز',kDay:'سود و زیان امروز',kDD:'بیشترین افت',kDDnote:'در محدوده قابل قبول',
+foot1:'کانسپت طراحی رابط کاربری، راشین قلیجانی فراهانی · rashinfarahani.ir',
+foot2:'وابسته به brokersift.com نیست · داده‌ها نمونه‌اند'
+},
+en:{
+ribbon:'<b>Redesign concept</b> for brokersift.com by Rashin Farahani. Sample data, fictional brokers.',
+navReviews:'Reviews',navCompare:'Compare',navTools:'Tools',navDash:'Dashboard',navPalette:'Palette',
+eyebrow:'Transparent, independent scoring',
+h1:'Choose your broker with a clear head',
+lede:'Independent reviews, side-by-side comparison and risk calculators. Calm and clear, no promises of profit.',
+search:'Search a broker or exchange…',searchBtn:'Search',
+t1:'brokers reviewed',t2:'scoring criteria',t3v:'6 languages',t3:'Persian to Russian',
+revSub:'Forex & CFD · Updated Dec 2026',
+fReg:'Regulation',fRegV:'Tier 1',fDep:'Min deposit',fSpread:'Avg spread',
+chipFees:'Clear fees',chipPro:'Fast platform',chipCon:'Limited support',
+riskT:'Risk warning:',riskD:'Leveraged trading can result in the loss of all your capital.',
+palH:'The palette, and why each colour',palP:'Every colour has one job. The number on each swatch is its real contrast against the card surface, computed live. Switch to dark mode and they recalculate.',
+palMode:'',
+compH:'Buttons and badges',compP:'Simple hierarchy: one primary action per block, everything else quieter.',
+cButtons:'Buttons',bOpen:'Open account',bCompare:'Add to compare',bRead:'Read full review',
+bNote:'The primary button is brand blue, not orange or red: warm colours create urgency, and money decisions should not be rushed.',
+cPL:'Gain, loss and risk',riskHigh:'High risk',
+plNote:'Gain and loss are never told by colour alone. Arrows and signs keep them readable for colour-blind users. Risk is amber so it never reads as a loss.',
+cmpH:'Compare brokers',cmpP:'A calm table with one accent colour. Warning colours only where they matter.',cmpFilter:'Filters',
+thBroker:'Broker',thScore:'Score',thReg:'Regulation',thDep:'Min deposit',thSpread:'Spread',thRisk:'Risk',
+tier1:'Tier 1',tier2:'Tier 2',rLow:'Low',rMid:'Medium',rHigh:'High',view:'Review',
+toolH:'Position size calculator',toolP:'Change the numbers. The result stays neutral; an amber warning appears only when risk goes above 2%.',
+lBal:'Account balance',lRisk:'Risk per trade',lSL:'Stop loss',
+oLot:'Suggested size (standard lots)',oAmt:'Amount at risk',oPip:'Value per pip',
+warnT:'Risk above 2%.',warnD:'Most professional traders keep risk per trade under 2%.',
+dashH:'Member dashboard',dashP:'Brand colour for the overall trend; green and red only for changes in a number.',
+kEq:'Account equity, 30 days',kDay:"Today's P/L",kDD:'Max drawdown',kDDnote:'Within limits',
+foot1:'UI design concept by Rashin Gholijani Farahani · rashinfarahani.ir',
+foot2:'Not affiliated with brokersift.com · sample data'
+}};
+
+const SW=[
+ {v:'--brand',bg:'--surface',fa:['برند','آبی نیلی تیره. آبی کم‌هیجان‌ترین رنگ و نماد ثبات است. عمداً از فیروزه‌ای دور است تا با سبزِ سود قاطی نشود.'],en:['Brand','Deep indigo-navy. Blue is the lowest-arousal hue and reads as stable. Kept away from teal so it never blends with gain-green.']},
+ {v:'--primary',fg:'--on-primary',fa:['دکمه اصلی','همان برند، یک پله روشن‌تر تا دیده شود اما فریاد نزند. متن سفید روی آن کنتراست بالا دارد.'],en:['Primary action','Brand, one step lighter: visible without shouting. White text keeps a high contrast.']},
+ {v:'--gain',bg:'--surface',fa:['سود','سبز کم‌اشباع. خبر می‌دهد، جشن نمی‌گیرد. سبز تند کاربر را به معامله هیجانی می‌کشاند.'],en:['Gain','Desaturated green. It informs, it does not celebrate; neon green nudges people into impulsive trades.']},
+ {v:'--loss',bg:'--surface',fa:['زیان','قرمز ملایم. زیان را صادقانه نشان می‌دهد بدون حس خطر فوری و ترس.'],en:['Loss','Softened red. Honest about losses without a sense of alarm or panic.']},
+ {v:'--risk',bg:'--risk-soft',fa:['هشدار ریسک','کهربایی، نه قرمز. ریسک یعنی «احتیاط کن»، نه «ضرر کردی». همیشه با آیکون و متن.'],en:['Risk warning','Amber, not red. Risk means "be careful", not "you lost". Always paired with an icon and text.']},
+ {v:'--ink',bg:'--bg',fa:['متن اصلی','سرمه‌ای خیلی تیره به‌جای مشکی خالص. خواندن طولانی نقدها چشم را خسته نمی‌کند.'],en:['Body text','Near-black navy instead of pure black, easier for long reviews.']},
+ {v:'--muted',bg:'--surface',fa:['متن فرعی','خاکستری آبی‌رنگ برای توضیح‌ها. حتی متن کم‌اهمیت هم از حد AA پایین‌تر نمی‌رود.'],en:['Secondary text','Blue-grey for supporting copy. Even low-priority text stays above AA.']},
+ {v:'--bg',fg:'--ink',fa:['زمینه','سفید مایل به آبی سرد در حالت روشن، سرمه‌ای تیره و نه مشکی در حالت تیره.'],en:['Background','Cool off-white in light mode; dark navy, not pure black, in dark mode.']},
+];
+
+const BR=[
+ ['Northgate Markets','NG','#3B5BA5',8.5,'tier1',100,'0.6','rLow'],
+ ['Aurel FX','AU','#6B5BA5',8.1,'tier1',200,'0.8','rLow'],
+ ['Kestrel Trade','KT','#2F7A86',7.4,'tier2',50,'1.1','rMid'],
+ ['Lumen Prime','LP','#8A6A3B',6.6,'tier2',10,'1.6','rHigh'],
+];
+
+let lang='fa',theme='light';
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const fmt=n=>lang==='fa'?n.toLocaleString('fa-IR'):n.toLocaleString('en-US');
+
+function hex2rgb(h){h=h.trim().replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+function lum(rgb){return rgb.map(c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){const x=lum(hex2rgb(a)),y=lum(hex2rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function renderPalette(){
+  $('#palette-grid').innerHTML=SW.map(s=>{
+    const col=cv(s.v),fg=s.fg?cv(s.fg):null,bg=s.bg?cv(s.bg):null;
+    const r=fg?ratio(col,fg):ratio(col,bg);
+    const tag=(r>=7?'AAA ':r>=4.5?'AA ':'✗ ')+r.toFixed(1)+':1';
+    const [name,why]=s[lang];
+    const textOn=lum(hex2rgb(col))>.4?'#0F1B33':'#fff';
+    return `<div class="card sw"><div class="sw-color" style="background:${col};color:${textOn}"><span class="aa">${tag}</span><span>${fg?'Aa':''}</span></div>
+      <div class="sw-body"><h4><span>${name}</span><code>${s.v} ${col}</code></h4><p>${why}</p></div></div>`}).join('');
+  $('[data-i=palMode]').textContent=lang==='fa'?(theme==='light'?'حالت روشن':'حالت تیره'):(theme==='light'?'Light mode':'Dark mode');
+}
+function renderTable(){
+  const t=T[lang],arrow='<svg viewBox="0 0 10 10"><path d="M5 1l4 7H1z" fill="currentColor"/></svg>';
+  $('#tbody').innerHTML=BR.map(b=>{
+    const rc=b[7]==='rLow'?'gain':b[7]==='rMid'?'neutral':'risk';
+    return `<tr><td><div class="bcell"><div class="blogo" style="background:${b[2]}">${b[1]}</div><span dir="ltr">${b[0]}</span></div></td>
+    <td><span class="num"><span class="stars">${b[3].toFixed(1)}</span><span style="color:var(--muted)"> /10</span></span></td>
+    <td><span class="tier ${b[4]==='tier2'?'t2':''}">${t[b[4]]}</span></td>
+    <td><span class="num">$${b[5]}</span></td>
+    <td><span class="num">${b[6]} pip</span></td>
+    <td><span class="chip ${rc}">${t[b[7]]}</span></td>
+    <td style="text-align:end"><a class="btn btn-ghost btn-sm" href="#top">${t.view}</a></td></tr>`}).join('');
+}
+function calc(){
+  const n=id=>parseFloat(($(id).value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))||0;
+  const bal=n('#bal'),rk=n('#rk'),sl=n('#sl');
+  const amt=bal*rk/100,pipv=sl>0?amt/sl:0,lot=pipv/10;
+  $('#lot').textContent=lot.toFixed(2);
+  $('#amt').textContent='$'+amt.toLocaleString('en-US',{maximumFractionDigits:2});
+  $('#pipv').textContent='$'+pipv.toFixed(2);
+  $('#calcWarn').hidden=!(rk>2);
+}
+function apply(){
+  const t=T[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  document.documentElement.dataset.theme=theme;
+  document.title=lang==='fa'?'BrokerSift: کانسپت بازطراحی و پالت رنگ':'BrokerSift: redesign concept & palette';
+  $$('[data-i]').forEach(e=>{if(t[e.dataset.i]!=null)e.innerHTML=t[e.dataset.i]});
+  $$('[data-ph]').forEach(e=>e.placeholder=t[e.dataset.ph]);
+  $$('[data-n]').forEach(e=>e.textContent=fmt(+e.dataset.n));
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  $$('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeBtn===theme));
+  renderPalette();renderTable();calc();
+}
+$$('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;apply()});
+$$('[data-theme-btn]').forEach(b=>b.onclick=()=>{theme=b.dataset.themeBtn;apply()});
+['#bal','#rk','#sl'].forEach(id=>$(id).addEventListener('input',calc));
+const q=new URLSearchParams(location.search);
+if(q.get('lang')==='en')lang='en';
+if(q.get('theme')==='dark'||(!q.get('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))theme='dark';
+apply();
+</script>
+</body>
+</html>
